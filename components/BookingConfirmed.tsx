@@ -6,8 +6,8 @@ import { trackBookingOnce } from '@/lib/track';
 /**
  * Runs on the thank-you page:
  *  1. If the booking widget redirected *inside its iframe*, lift the page out to the full window.
- *  2. Fire the booking conversion (GA4 + Meta Schedule on both pixels) unless the widget's
- *     confirmation message already did it this session.
+ *  2. Push the booking_confirmed event to the GTM dataLayer unless the widget's confirmation
+ *     message already did it this session.
  */
 export default function BookingConfirmed() {
   useEffect(() => {
@@ -19,7 +19,7 @@ export default function BookingConfirmed() {
     } catch {
       /* cross-origin parent — stay put */
     }
-    return trackBookingOnce('thank-you');
+    trackBookingOnce('thank-you');
   }, []);
 
   return null;

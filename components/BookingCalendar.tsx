@@ -51,18 +51,14 @@ export default function BookingCalendar({ title, openLabel }: { title: string; o
     };
   }, [mounted]);
 
-  // Booking confirmed inside the widget → conversion (once per session, shared with /thank-you)
+  // Booking confirmed inside the widget → dataLayer event for GTM (once per session, shared with /thank-you)
   useEffect(() => {
     if (!mounted) return;
-    let stop = () => {};
     const onMessage = (e: MessageEvent) => {
-      if (isBookingConfirmedMessage(e)) stop = trackBookingOnce('widget');
+      if (isBookingConfirmedMessage(e)) trackBookingOnce('widget');
     };
     window.addEventListener('message', onMessage);
-    return () => {
-      window.removeEventListener('message', onMessage);
-      stop();
-    };
+    return () => window.removeEventListener('message', onMessage);
   }, [mounted]);
 
   // Auto-height helper from the booking provider, loaded only with the iframe

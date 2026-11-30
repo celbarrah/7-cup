@@ -42,7 +42,7 @@ Redirects and headers live in `public/_redirects` and `public/_headers` (read by
 
 - `lib/i18n.ts` — **all copy, FR + EN** (edit text here)
 - `app/[lang]/page.tsx` — landing page sections
-- `app/[lang]/thank-you/page.tsx` — confirmation page (fires the GA4 `generate_lead` + Meta `Schedule` conversions)
+- `app/[lang]/thank-you/page.tsx` — confirmation page (pushes a `booking_confirmed` event to the GTM dataLayer)
 - `app/globals.css` — design system (glass, honeycomb, orange glow)
 - `lib/config.ts` — site URL, booking calendar, Mux video, tracking IDs, contact details
 - `lib/seo.ts` — schema.org JSON-LD graph (Organization, WebSite, WebPage, SportsEvent + Offer, FAQPage)
@@ -54,7 +54,7 @@ Redirects and headers live in `public/_redirects` and `public/_headers` (read by
 - Hero video (Mux HLS): desktop streams after load + idle; phones wait for the first scroll/touch.
 - Testimonial videos are click-to-play — zero video bytes until clicked. `hls.js` is loaded on demand (full build: Mux serves audio as a separate track).
 - Booking calendar loads on intent (CTA hover/tap), proximity, or shortly after the first interaction.
-- GA4 / Meta Pixel / LinkedIn load on first interaction (5s fallback) so they never compete with the first render.
+- Google Tag Manager (`GTM-TZJZ9LX9`) is the only tag in the code and loads after the page `load` event; all pixels (Meta, GA4, LinkedIn…) are managed inside GTM. On a confirmed booking the site pushes `{ event: "booking_confirmed" }` to the dataLayer (use it as the trigger for Schedule).
 - Off-screen sections use `content-visibility: auto`; costly continuous effects are disabled on phones.
 
 Lighthouse (production build): mobile ~90 performance, 100 accessibility / best practices / SEO; desktop 99 performance.

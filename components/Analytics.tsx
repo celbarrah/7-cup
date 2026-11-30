@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { onFirstInteraction } from '@/lib/defer';
 import { afterLoad } from '@/lib/hls';
-import { GA_ID, LINKEDIN_PARTNER_ID, META_PIXEL_ID, META_PIXEL_ID_I7CM } from '@/lib/config';
+import { GA_ID, GTM_ID, LINKEDIN_PARTNER_ID, META_PIXEL_ID, META_PIXEL_ID_I7CM } from '@/lib/config';
 
 type W = Window & {
   dataLayer?: unknown[];
@@ -27,6 +27,16 @@ const addScript = (src: string) => {
  * while none of the ~300KB of tag code competes with the first render.
  */
 export default function Analytics() {
+  // Google Tag Manager: standard bootstrap (gtm.start + gtm.js event), loaded after the load event
+  useEffect(() => {
+    return afterLoad(() => {
+      const w = window as W;
+      w.dataLayer = w.dataLayer || [];
+      w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      addScript(`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`);
+    });
+  }, []);
+
   // Meta Pixels: PageView on page load (after the load event, so first render is untouched)
   useEffect(() => {
     return afterLoad(() => {
